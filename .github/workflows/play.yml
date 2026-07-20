@@ -1,0 +1,64 @@
+name: Build and Test STRAFIX
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install NASM
+      run: sudo apt-get update && sudo apt-get install -y nasm build-essential
+
+    - name: Build STRAFIX
+      run: |
+        mkdir -p bin
+        nasm -f elf64 src/game.asm -o src/game.o
+        ld src/game.o -o bin/strafix
+
+    - name: Verify binary
+      run: file bin/strafix
+
+    - name: Run STRAFIX (automated test)
+      run: |
+        echo "Testing STRAFIX binary execution..."
+        timeout 5 ./bin/strafix || true
+      shell: bash
+
+  play:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install NASM
+      run: sudo apt-get update && sudo apt-get install -y nasm build-essential
+
+    - name: Build STRAFIX
+      run: |
+        mkdir -p bin
+        nasm -f elf64 src/game.asm -o src/game.o
+        ld src/game.o -o bin/strafix
+
+    - name: Play STRAFIX (interactive)
+      run: |
+        echo "================================"
+        echo "  STRAFIX BUILD SUCCESSFUL"
+        echo "================================"
+        echo ""
+        echo "Binary: bin/strafix"
+        echo "Platform: Linux x86_64"
+        echo ""
+        echo "To play manually on Linux:"
+        echo "  make run"
+        echo ""
+        echo "WARNING: If you lose, lose.sh may execute."
+        echo "The dangerous feature is DISABLED in this repository."
+        echo "See README.md for details."
+        echo ""
+      shell: bash
